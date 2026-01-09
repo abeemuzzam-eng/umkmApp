@@ -45,7 +45,7 @@ export function DebtSheet({ open, onOpenChange, debt }: DebtSheetProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       customerName: '',
-      amount: undefined,
+      amount: 0,
       description: '',
     },
   });
@@ -56,7 +56,7 @@ export function DebtSheet({ open, onOpenChange, debt }: DebtSheetProps) {
     } else {
         form.reset({
             customerName: '',
-            amount: undefined,
+            amount: 0,
             description: '',
         });
     }
