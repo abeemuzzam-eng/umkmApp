@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Transaction, TransactionType } from '@/lib/types';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   amount: z.coerce.number().min(1, 'Jumlah harus diisi'),
@@ -51,11 +52,21 @@ export function TransactionSheet({ open, onOpenChange, transaction, type = 'inco
     },
   });
   
-  // Update form default value when type changes
-  form.watch('type');
-  if (form.getValues('type') !== type && !transaction) {
-    form.reset({ ...form.getValues(), type: type });
-  }
+  useEffect(() => {
+    if (transaction) {
+      form.reset({
+        amount: transaction.amount,
+        description: transaction.description || '',
+        type: transaction.type,
+      });
+    } else {
+      form.reset({
+        amount: undefined,
+        description: '',
+        type: type,
+      });
+    }
+  }, [type, transaction, open, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     addTransaction(values);
@@ -63,7 +74,8 @@ export function TransactionSheet({ open, onOpenChange, transaction, type = 'inco
     form.reset({amount: undefined, description: '', type: values.type});
   }
 
-  const title = transaction ? 'Edit Transaksi' : `Tambah ${type === 'income' ? 'Pemasukan' : 'Pengeluaran'}`;
+  const currentType = form.watch('type');
+  const title = transaction ? 'Edit Transaksi' : `Tambah ${currentType === 'income' ? 'Pemasukan' : 'Pengeluaran'}`;
   
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -84,6 +96,7 @@ export function TransactionSheet({ open, onOpenChange, transaction, type = 'inco
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
+                        value={field.value}
                         className="flex space-x-4"
                       >
                         <FormItem className="flex items-center space-x-2 space-y-0">
