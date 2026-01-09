@@ -46,7 +46,7 @@ export function ProductSheet({ open, onOpenChange, product }: ProductSheetProps)
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      price: undefined,
+      price: 0,
       description: '',
       photoUrl: '',
     },
@@ -58,7 +58,7 @@ export function ProductSheet({ open, onOpenChange, product }: ProductSheetProps)
     } else {
         form.reset({
             name: '',
-            price: undefined,
+            price: 0,
             description: '',
             photoUrl: '',
         });

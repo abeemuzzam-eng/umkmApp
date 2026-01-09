@@ -46,32 +46,34 @@ export function TransactionSheet({ open, onOpenChange, transaction, type = 'inco
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      amount: transaction?.amount || undefined,
+      amount: 0,
       description: transaction?.description || '',
       type: transaction?.type || type,
     },
   });
   
   useEffect(() => {
-    if (transaction) {
-      form.reset({
-        amount: transaction.amount,
-        description: transaction.description || '',
-        type: transaction.type,
-      });
-    } else {
-      form.reset({
-        amount: undefined,
-        description: '',
-        type: type,
-      });
+    if (open) {
+      if (transaction) {
+        form.reset({
+          amount: transaction.amount,
+          description: transaction.description || '',
+          type: transaction.type,
+        });
+      } else {
+        form.reset({
+          amount: 0,
+          description: '',
+          type: type,
+        });
+      }
     }
   }, [type, transaction, open, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     addTransaction(values);
     onOpenChange(false);
-    form.reset({amount: undefined, description: '', type: values.type});
+    form.reset({amount: 0, description: '', type: values.type});
   }
 
   const currentType = form.watch('type');
